@@ -1,20 +1,20 @@
 const API_SERVERS = [
+    'http://localhost:8001',
+    'https://weak-cobras-drop.loca.lt',
     'https://botmvp-andreymakedeveloper.amvera.io',
     'https://bot-step2.onrender.com'
-    // 'http://localhost:8001'  
 ];
-const API_PATHS = {
-    products: '/api/products',
-    orders: '/api/orders'
-};
+
+// Публичный эндпоинт для проверки доступности сервера (без обязательных параметров)
+const API_HEALTH_PATH = '/';
 
 let activeApiBase = null;
 
 async function checkServerAvailability(baseUrl) {
     try {
-        const response = await fetch(`${baseUrl}${API_PATHS.products}`, {
-            method: 'GET',  //HEAD
-            signal: AbortSignal.timeout(3000)
+        const response = await fetch(`${baseUrl}${API_HEALTH_PATH}`, {
+            method: 'GET',
+            signal: AbortSignal.timeout(2500)
         });
         return response.ok;
     } catch {
