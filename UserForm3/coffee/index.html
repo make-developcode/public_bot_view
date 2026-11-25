@@ -3,24 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=yes">
-    <title>Кофейня (Мини приложение)</title>
-    <link rel="stylesheet" href="../css/style.css">
+    <title>Кофейня — заказ</title>
     <link rel="icon" type="image/x-icon" href="../image/favicon.ico">
+    <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
 
 <div class="page">
-    <!-- Header -->
     <header>
-		<h1 id="mainTitle" class="hero">Отправка заявки</h1>
+        <h1 id="mainTitle" class="hero">Отправка заявки</h1>
         <img src="../image/logo.jpg" alt="Site Logo" class="wide-logo">
     </header>
 
-    <!-- Main content -->
     <main>
-        <p>Форма <strong>заказа</strong> и обратной связи</p>
+        <p>Форма <strong>заказа</strong></p>
         <hr>
-		<!-- Table -->
+
+        <!-- Таблица товаров (заполняется динамически) -->
         <div class="table-wrapper">
             <table>
                 <thead>
@@ -30,42 +29,35 @@
                         <th>В наличии</th>
                     </tr>
                 </thead>
-                <tbody id="table-body">
-                    <!-- строки будут вставлены динамически -->
-                </tbody>
+                <tbody id="table-body"></tbody>
             </table>
         </div>
 
-        <!-- Form -->
+        <!-- Форма заказа -->
         <form id="contactForm" action="#" method="POST">
-            <label for="name">Имя <span style="color:#d32f2f;">*</span></label>
+            <label for="name">Имя<span style="color:#d32f2f;">*</span></label>
             <input type="text" id="name" name="name"
                    placeholder="Ваше имя" required>
 
-            <label for="email">E‑mail <span style="color:#d32f2f;">*</span></label>
+            <label for="email">E-mail <span style="color:#d32f2f;">*</span></label>
             <input type="email" id="email" name="email"
                    placeholder="example@domain.com" required>
-
-            <label for="msg">Сообщение <span style="color:#d32f2f;">*</span></label>
-            <textarea id="msg" name="message" rows="4" 
-                      placeholder="Введите текст сообщения..." required></textarea>
 
             <label for="product-select">Товар <span style="color:#d32f2f;">*</span></label>
             <select id="product-select" required>
                 <option value="">Загрузка...</option>
             </select>
+
             <button type="submit">Отправить</button>
         </form>
-		
-		<!-- Индикатор загрузки -->
-		<div id="loader" class="loader hidden"></div>
+
+        <div id="loader" class="loader hidden"></div>
+
+        <!-- VK Bridge — подключается до основного скрипта -->
         <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
-		<!-- Скрипт для приложения -->
         <script type="module" src="coffee-app.js"></script>
-		
     </main>
 
-    <!-- Footer -->
     <footer>© 2026 MiniApp MakeDeveloper</footer>
 </div>
 

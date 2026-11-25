@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=yes">
-    <title>Запись на маникюр (Мини-приложение)</title>
-    <link rel="stylesheet" href="../css/style.css">
+    <title>Маникюр — запись</title>
     <link rel="icon" type="image/x-icon" href="../image/favicon.ico">
+    <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
 
@@ -19,7 +19,7 @@
         <p>Выберите услугу и удобное время</p>
         <hr>
 
-        <!-- Таблица услуг -->
+        <!-- Таблица услуг (заполняется динамически) -->
         <div class="table-wrapper">
             <table>
                 <thead>
@@ -29,9 +29,7 @@
                         <th>Длительность</th>
                     </tr>
                 </thead>
-                <tbody id="table-body">
-                    <!-- заполняется динамически -->
-                </tbody>
+                <tbody id="table-body"></tbody>
             </table>
         </div>
 
@@ -51,12 +49,17 @@
             </select>
 
             <label for="booking-datetime">Дата и время <span style="color:#d32f2f;">*</span></label>
-            <input type="datetime-local" id="booking-datetime" name="booking_datetime" required>
+            <input type="datetime-local" id="booking-datetime" name="booking_datetime"
+                   step="900" required>
+            <small style="display:block;color:#666;margin-top:-6px;margin-bottom:10px;">
+                Рабочие часы: 10:00 – 19:00. Запись минимум за 1 час.
+            </small>
 
             <button type="submit">Записаться</button>
         </form>
 
         <div id="loader" class="loader hidden"></div>
+
         <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
         <script type="module" src="nails-app.js"></script>
     </main>

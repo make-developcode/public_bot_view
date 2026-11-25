@@ -1,13 +1,13 @@
-/*
-GET /api/products – возвращает _products_cache_sb (обновляя кэш).
-POST /api/orders – принимает {product_id, user_name, user_email} и сохраняет в orders.
-GET /api/admin/orders – требует админ-токен, возвращает список заказов.
-PATCH /api/admin/orders/{id} – меняет статус.
-POST /api/admin/products – добавление товара.
-PUT /api/admin/products/{id} – обновление.
-DELETE /api/admin/products/{id} – удаление.
-*/
-import { apiFetch, selectActiveServer, activeApiBase } from '../js/api-clients.js';
+import {
+    apiFetch,
+    selectActiveServer,
+    activeApiBase,
+    showMessage,
+    showError,
+    showSuccess,
+    isValidEmail
+} from '../js/api-clients.js';
+
 
 const API_PATHS = {
     userConnect: '/api/user',
@@ -209,16 +209,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         const productSelect = document.getElementById('product-select');
         const productId = productSelect ? parseInt(productSelect.value) : null;
 
-        if (!productId) { alert('Выберите товар'); return; }
-        if (!name || !email) { alert('Заполните имя и email'); return; }
+        if (!productId) { await showError('Выберите товар'); return; }
+        if (!name) { await showError('Укажите имя'); return; }
+        if (!email) { await showError('Укажите email'); return; }
+        
+        if (!isValidEmail(email)) {
+            await showError('Введите корректный email, например name@example.com');
+            return;
+        }
 
         showLoader();
         try {
             await submitOrder(productId, name, email, 1);
-            alert('Заказ успешно отправлен!');
+            await showSuccess('Заказ успешно отправлен!');
             form.reset();
         } catch (err) {
-            alert('Ошибка: ' + err.message);
+            await showError('Ошибка: ' + err.message);
         } finally {
             hideLoader();
         }

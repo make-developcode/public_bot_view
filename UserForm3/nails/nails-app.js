@@ -1,4 +1,14 @@
-import { apiFetch, selectActiveServer, activeApiBase } from '../js/api-clients.js';
+import {
+    apiFetch,
+    selectActiveServer,
+    activeApiBase,
+    showMessage,
+    showError,
+    showSuccess,
+    isValidPhone,
+    formatPhoneInput
+} from '../js/api-clients.js';
+
 
 const API_PATHS = {
     userConnect: '/api/user',
@@ -143,6 +153,57 @@ async function submitBooking(serviceId, userName, userPhone, bookingDatetime) {
     return await response.json();
 }
 
+/**
+ * Настраивает ограничения на поле выбора даты и времени.
+ * - min: ближайший допустимый слот (сейчас + 1 час, округлённый вверх до 15 минут)
+ * - max: 30 дней вперёд (горизонт записи)
+ * Значения ставятся в атрибуты HTML, поэтому браузер сам блокирует недопустимый ввод.
+ */
+function setupDatetimeConstraints() {
+    const input = document.getElementById('booking-datetime');
+    if (!input) return;
+
+    // Вспомогательная функция: формат "YYYY-MM-DDTHH:MM" из объекта Date
+    const toLocalISO = (date) => {
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+             + `T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    };
+
+    // Минимум — через час от текущего момента, округлено вверх до 15 минут
+    const min = new Date(Date.now() + 60 * 60 * 1000);
+    min.setMinutes(Math.ceil(min.getMinutes() / 15) * 15, 0, 0);
+    input.min = toLocalISO(min);
+
+    // Максимум — 30 дней вперёд
+    const max = new Date();
+    max.setDate(max.getDate() + 30);
+    max.setHours(19, 0, 0, 0);   // до конца рабочего дня
+    input.max = toLocalISO(max);
+}
+
+/**
+ * Проверяет, попадает ли выбранное время в рабочие часы.
+ * Возвращает null, если всё в порядке, иначе — текст ошибки.
+ */
+function validateBookingTime(value) {
+    if (!value) return 'Выберите дату и время';
+
+    const dt = new Date(value);
+    if (isNaN(dt.getTime())) return 'Некорректная дата';
+
+    const hour = dt.getHours();
+    if (hour < 10 || hour >= 19) {
+        return 'Запись возможна только с 10:00 до 19:00';
+    }
+
+    if (dt.getTime() < Date.now() + 60 * 60 * 1000) {
+        return 'Запись возможна не раньше, чем за час';
+    }
+
+    return null;
+}
+
 // ---------- Инициализация ----------
 document.addEventListener('DOMContentLoaded', async () => {
     console.log('DOM готов, стартуем...');
@@ -178,11 +239,21 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     await selectActiveServer();
     await loadServices();
+    setupDatetimeConstraints();
 
     // ---------- Форма ----------
     const form = document.getElementById('bookingForm');
     const loader = document.getElementById('loader');
     const btn = form.querySelector('button[type="submit"]');
+
+    const phoneInput = document.getElementById('phone');
+    if (phoneInput) {
+        phoneInput.addEventListener('input', () => formatPhoneInput(phoneInput));
+        // При фокусе, если поле пустое — сразу подставляем "+7 ("
+        phoneInput.addEventListener('focus', () => {
+            if (!phoneInput.value) phoneInput.value = '+7 (';
+        });
+    }
 
     const showLoader = () => {
         loader.classList.remove('hidden');
@@ -203,17 +274,27 @@ document.addEventListener('DOMContentLoaded', async () => {
         const serviceId = serviceSelect ? parseInt(serviceSelect.value) : null;
         const datetime = document.getElementById('booking-datetime').value;
 
-        if (!serviceId) { alert('Выберите услугу'); return; }
-        if (!name || !phone) { alert('Заполните имя и телефон'); return; }
-        if (!datetime) { alert('Выберите дату и время'); return; }
+        if (!serviceId) { await showError('Выберите услугу'); return; }
+        if (!name) { await showError('Укажите имя'); return; }
+        if (!phone) { await showError('Укажите телефон'); return; }
+
+        // Проверка формата телефона
+        if (!isValidPhone(phone)) {
+            await showError('Введите телефон полностью: +7 (999) 123-45-67');
+            return;
+        }
+
+        // Проверка даты (по времени суток и в прошлом/будущем)
+        const timeError = validateBookingTime(datetime);
+        if (timeError) { await showError(timeError); return; }
 
         showLoader();
         try {
             await submitBooking(serviceId, name, phone, datetime);
-            alert('Вы записаны! Мы свяжемся с вами для подтверждения.');
+            await showSuccess('Вы записаны! Мы свяжемся с вами для подтверждения.');
             form.reset();
         } catch (err) {
-            alert('Ошибка: ' + err.message);
+            await showError('Ошибка: ' + err.message);
         } finally {
             hideLoader();
         }

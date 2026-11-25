@@ -160,7 +160,7 @@
 	/* -------------------------------
 	   ФОРМА — КРУПНЫЕ, УДОБНЫЕ ЭЛЕМЕНТЫ
 	------------------------------- */
-	#contactForm {
+	#contactForm, #bookingForm {
 		display: flex;
 		flex-direction: column;
 		gap: 20px;
@@ -171,7 +171,7 @@
 		border: 1px solid #eef2f6;
 	}
 
-	#contactForm label {
+	#contactForm label, #bookingForm label {
 		font-weight: 600;
 		font-size: 0.9rem;
 		color: #1e3a5f;
@@ -181,8 +181,14 @@
 	}
 
 	#contactForm input,
-	#contactForm textarea {
+	#contactForm textarea,
+	#contactForm select,
+	#bookingForm input,
+	#bookingForm select {
 		width: 100%;
+		max-width: 100%; /* Защита от выхода за границы */
+		min-width: 0; /* Фикс для flex-контейнера */
+		box-sizing: border-box;
 		padding: 14px 16px;
 		border: 1.5px solid var(--border-light);
 		border-radius: var(--radius-sm);
@@ -195,14 +201,18 @@
 	}
 
 	#contactForm input:focus,
-	#contactForm textarea:focus {
+	#contactForm textarea:focus,
+	#contactForm select:focus,
+	#bookingForm input:focus,
+	#bookingForm select:focus {
 		border-color: var(--primary);
 		box-shadow: 0 0 0 4px rgba(30, 136, 229, 0.08);
 		background: white;
 	}
 
 	#contactForm input::placeholder,
-	#contactForm textarea::placeholder {
+	#contactForm textarea::placeholder,
+	#bookingForm input::placeholder {
 		color: #94a3b8;
 		font-weight: 400;
 		opacity: 0.8;
@@ -350,12 +360,15 @@
 		td {
 			color: #e2e8f0;
 		}
-		#contactForm {
+		#contactForm, #bookingForm {
 			background: #1f2a36;
 			border-color: #3a4a5a;
 		}
 		#contactForm input,
-		#contactForm textarea {
+		#contactForm textarea,
+		#contactForm select,
+		#bookingForm input,
+		#bookingForm select {
 			background: #1a212b;
 			border-color: #4a5a6a;
 			color: white;
@@ -363,6 +376,21 @@
 		footer {
 			background: #1a222e;
 			color: #acbac7;
+		}
+		#contactForm input:focus,
+		#contactForm textarea:focus,
+		#contactForm select:focus,
+		#bookingForm input:focus,
+		#bookingForm select:focus {
+			background: #1a212b; /* Оставляем темный фон */
+			color: white;        /* Белый текст */
+		}
+
+		/* Фикс выпадающих списков (options) в темной теме */
+		#contactForm select option,
+		#bookingForm select option {
+			background: #242b38; /* Темный фон для пунктов списка */
+			color: white;        /* Белый текст */
 		}
 	}
 </style>
