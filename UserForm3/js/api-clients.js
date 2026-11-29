@@ -80,39 +80,58 @@ function isVKApp() {
  * @param {string} text     — основной текст сообщения
  * @param {string} title    — заголовок окна (в браузере игнорируется)
  */
-async function showMessage(text, title = 'Сообщение') {
-    // Добавляем лог, чтобы видеть, что функция вызвалась
-    console.log(`[UI] Уведомление: ${text}`);
+async function showMessage(text, title = 'Сообщение', type = 'info') {
+    console.log(`[UI] Уведомление (${type}): ${text}`);
 
+    // Если мы в ВК — используем нативное окно
     if (isVKApp()) {
         try {
-            // Оборачиваем вызов в Promise.race с таймаутом в 1 секунду
             await Promise.race([
-                window.vkBridge.send('VKWebAppShowAlert', {
-                    title: title,
-                    message: String(text)
-                }),
-                new Promise((_, reject) => 
-                    setTimeout(() => reject(new Error('VK Bridge timeout')), 1000)
-                )
+                window.vkBridge.send('VKWebAppShowAlert', { title: title, message: String(text) }),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 1000))
             ]);
-            return; // Если ВК ответил быстро, выходим
+            return; 
         } catch (e) {
-            // Если ВК завис или выдал ошибку (например, мы в браузере), идем дальше
-            console.warn('VK Bridge не ответил, используем alert:', e.message);
+            console.warn('VK Bridge не ответил, используем CSS-модалку');
         }
     }
-    alert(text);
+
+    // --- КРАСИВАЯ CSS МОДАЛКА ДЛЯ БРАУЗЕРА ---
+    // Удаляем старую модалку, если она висит на экране
+    const existingToast = document.querySelector('.toast-container');
+    if (existingToast) existingToast.remove();
+
+    // Создаем элемент
+    const toast = document.createElement('div');
+    toast.className = `toast-container toast-${type}`;
+    
+    // Добавляем иконки для красоты
+    let icon = 'ℹ️';
+    if (type === 'success') icon = '✅';
+    if (type === 'error') icon = '❌';
+    
+    toast.innerHTML = `<span style="font-size:1.2rem">${icon}</span> <span>${text}</span>`;
+    document.body.appendChild(toast);
+
+    // Запускаем анимацию появления (через малый таймаут, чтобы DOM успел отрисоваться)
+    setTimeout(() => toast.classList.add('show'), 10);
+
+    // Прячем через 3 секунды
+    setTimeout(() => {
+        toast.classList.remove('show');
+        // Удаляем из DOM после завершения анимации
+        setTimeout(() => toast.remove(), 300); 
+    }, 3000);
 }
 
 /** Показать сообщение об ошибке. */
-async function showError(text) {
-    return showMessage(text, 'Ошибка');
+async function showError(text) { 
+    return showMessage(text, 'Ошибка', 'error'); 
 }
 
 /** Показать сообщение об успехе. */
-async function showSuccess(text) {
-    return showMessage(text, 'Готово');
+async function showSuccess(text) { 
+    return showMessage(text, 'Готово', 'success'); 
 }
 
 // ============================================================
