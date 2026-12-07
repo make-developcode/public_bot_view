@@ -3,9 +3,8 @@
 // ============================================================
 
 const API_SERVERS = [
-    'http://localhost:8001',
-    'https://weak-cobras-drop.loca.lt',
-    'https://botmvp-andreymakedeveloper.amvera.io',
+    //'http://localhost:8001',
+    'https://appcore-andreymakedeveloper.msk1.amvera.tech/',
     'https://bot-step2.onrender.com'
 ];
 
