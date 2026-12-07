@@ -4,7 +4,7 @@
 
 const API_SERVERS = [
     //'http://localhost:8001',
-    'https://appcore-andreymakedeveloper.msk1.amvera.tech/',
+    'https://appcore-andreymakedeveloper.msk1.amvera.tech',
     'https://bot-step2.onrender.com'
 ];
 
