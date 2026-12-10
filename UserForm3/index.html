@@ -3,14 +3,108 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Доступные для запуска мини-приложения</title>
+    <title>MakeDeveloper | Мини-приложения</title>
     <link rel="icon" type="image/x-icon" href="image/favicon.ico">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .menu-card {
+            background: var(--surface);
+            border: 1.5px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            text-decoration: none;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+        .menu-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+        .menu-card .icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+        }
+        .menu-card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+        .menu-card p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            flex-grow: 1;
+        }
+        .menu-card .btn-link {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+        .menu-card:hover .btn-link {
+            background: var(--primary-dark);
+        }
+    </style>
 </head>
 <body>
-    <h1>Выберите приложение</h1>
-    <ul>
-        <li><a href="coffee/">Кофейня</a></li>
-        <li><a href="nails/">Маникюр</a></li>
-    </ul>
+
+<div class="page">
+    <header>
+        <h1 class="hero">MakeDeveloper</h1>
+        <img src="image/logo.jpg" alt="MakeDeveloper" class="wide-logo">
+    </header>
+
+    <main>
+        <p>Добро пожаловать! Выберите демонстрационное приложение для просмотра:</p>
+        <hr>
+
+        <div class="menu-grid">
+            <!-- Карточка Кофейни -->
+            <a href="coffee/" class="menu-card">
+                <div class="icon">☕</div>
+                <h2>Кофейня</h2>
+                <p>Прием заказов на кофе и десерты с интеграцией базы данных и админ-панели.</p>
+                <span class="btn-link">Открыть</span>
+            </a>
+
+            <!-- Карточка Маникюра -->
+            <a href="nails/" class="menu-card">
+                <div class="icon">💅</div>
+                <h2>Студия маникюра</h2>
+                <p>Онлайн-запись на услуги с выбором даты, времени и проверкой рабочих часов.</p>
+                <span class="btn-link">Открыть</span>
+            </a>
+        </div>
+    </main>
+
+    <footer>© 2026 MakeDeveloper</footer>
+</div>
+
+<!-- VK Bridge -->
+<script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+<script>
+    if (window.vkBridge && typeof window.vkBridge.send === 'function') {
+        window.vkBridge.send('VKWebAppInit', {})
+            .then(() => console.log('✅ VK Bridge initialized on Landing Page'))
+            .catch(err => console.warn('⚠️ VK Bridge init error:', err));
+    }
+</script>
+
 </body>
 </html>
